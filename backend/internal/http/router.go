@@ -12,6 +12,7 @@ import (
 
 	"live-coding/internal/contract"
 	"live-coding/internal/demo"
+	"live-coding/internal/incidents"
 	"live-coding/internal/sse"
 	"live-coding/internal/ws"
 )
@@ -50,6 +51,7 @@ func NewRouter(d Deps) (chi.Router, error) {
 		r.Group(func(r chi.Router) {
 			r.Use(validate)
 			mountDemo(r, d)
+			mountIncidents(r, d)
 		})
 	} else {
 		mountDemo(r, d)
@@ -75,4 +77,15 @@ func mountDemo(r chi.Router, d Deps) {
 
 	jobs := &demo.JobsHandler{Client: d.AsynqClient}
 	r.Post("/api/v1/jobs/enqueue", jobs.Enqueue)
+}
+
+func mountIncidents(r chi.Router, d Deps) {
+	users := &incidents.UsersHandler{DB: d.DB}
+	r.Get("/api/v1/users", users.List)
+
+	inc := &incidents.IncidentsHandler{DB: d.DB}
+	r.Get("/api/v1/incidents", inc.List)
+	r.Post("/api/v1/incidents", inc.Create)
+	r.Get("/api/v1/incidents/{id}", inc.Get)
+	r.Patch("/api/v1/incidents/{id}", inc.Patch)
 }

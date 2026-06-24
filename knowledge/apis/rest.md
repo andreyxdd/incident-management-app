@@ -17,9 +17,11 @@ Handlers implement chi routes manually and use generated Go types for encode/dec
 
 1. Add path + schemas to `openapi.yaml` (tag demo paths with `x-demo: true`).
 2. `make contracts`
-3. Add handler in `backend/internal/demo/` (or new module).
-4. Register route in `backend/internal/http/router.go`.
+3. Add handler in `backend/internal/demo/` (or new module under `backend/internal/<name>/`).
+4. Register route in `backend/internal/http/router.go` (`mountIncidents`, etc.).
 5. Add React Query hook in `frontend/src/api/hooks.ts`.
+
+Incident endpoints live under tag **Incidents** (not `x-demo`).
 
 ## Validation
 

@@ -5,6 +5,8 @@ package contract
 
 import (
 	"time"
+
+	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
 // Defines values for HealthResponseStatus.
@@ -12,10 +14,42 @@ const (
 	Ok HealthResponseStatus = "ok"
 )
 
+// Defines values for IncidentStatus.
+const (
+	IncidentStatusCancelled  IncidentStatus = "cancelled"
+	IncidentStatusInProgress IncidentStatus = "in-progress"
+	IncidentStatusOpen       IncidentStatus = "open"
+	IncidentStatusResolved   IncidentStatus = "resolved"
+)
+
 // Defines values for JobResponseStatus.
 const (
 	Queued JobResponseStatus = "queued"
 )
+
+// Defines values for PatchIncidentStatus.
+const (
+	PatchIncidentStatusCancelled  PatchIncidentStatus = "cancelled"
+	PatchIncidentStatusInProgress PatchIncidentStatus = "in-progress"
+	PatchIncidentStatusResolved   PatchIncidentStatus = "resolved"
+)
+
+// Defines values for Severity.
+const (
+	Critical Severity = "critical"
+	High     Severity = "high"
+	Low      Severity = "low"
+	Medium   Severity = "medium"
+)
+
+// CreateIncidentRequest defines model for CreateIncidentRequest.
+type CreateIncidentRequest struct {
+	Description       string              `json:"description"`
+	ResponsibleUserId *openapi_types.UUID `json:"responsible_user_id"`
+	Severity          Severity            `json:"severity"`
+	Status            IncidentStatus      `json:"status"`
+	Title             string              `json:"title"`
+}
 
 // CreateItemRequest defines model for CreateItemRequest.
 type CreateItemRequest struct {
@@ -40,6 +74,29 @@ type HealthResponse struct {
 // HealthResponseStatus defines model for HealthResponse.Status.
 type HealthResponseStatus string
 
+// Incident defines model for Incident.
+type Incident struct {
+	CreatedAt         time.Time           `json:"created_at"`
+	Description       string              `json:"description"`
+	Id                openapi_types.UUID  `json:"id"`
+	ResponsibleUserId *openapi_types.UUID `json:"responsible_user_id"`
+	Severity          Severity            `json:"severity"`
+	Status            IncidentStatus      `json:"status"`
+	Title             string              `json:"title"`
+	UpdatedAt         time.Time           `json:"updated_at"`
+}
+
+// IncidentListResponse defines model for IncidentListResponse.
+type IncidentListResponse struct {
+	Items  []Incident `json:"items"`
+	Limit  int        `json:"limit"`
+	Offset int        `json:"offset"`
+	Total  int        `json:"total"`
+}
+
+// IncidentStatus defines model for IncidentStatus.
+type IncidentStatus string
+
 // Item defines model for Item.
 type Item struct {
 	CreatedAt time.Time `json:"created_at"`
@@ -62,12 +119,43 @@ type JobResponse struct {
 // JobResponseStatus defines model for JobResponse.Status.
 type JobResponseStatus string
 
+// PatchIncidentRequest defines model for PatchIncidentRequest.
+type PatchIncidentRequest struct {
+	ResponsibleUserId *openapi_types.UUID  `json:"responsible_user_id"`
+	Status            *PatchIncidentStatus `json:"status,omitempty"`
+}
+
+// PatchIncidentStatus defines model for PatchIncidentStatus.
+type PatchIncidentStatus string
+
 // Record defines model for Record.
 type Record struct {
 	CreatedAt time.Time              `json:"created_at"`
 	Id        string                 `json:"id"`
 	Payload   map[string]interface{} `json:"payload"`
 }
+
+// Severity defines model for Severity.
+type Severity string
+
+// User defines model for User.
+type User struct {
+	Email openapi_types.Email `json:"email"`
+	Id    openapi_types.UUID  `json:"id"`
+	Name  string              `json:"name"`
+}
+
+// ListIncidentsParams defines parameters for ListIncidents.
+type ListIncidentsParams struct {
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+	Limit  *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// CreateIncidentJSONRequestBody defines body for CreateIncident for application/json ContentType.
+type CreateIncidentJSONRequestBody = CreateIncidentRequest
+
+// PatchIncidentJSONRequestBody defines body for PatchIncident for application/json ContentType.
+type PatchIncidentJSONRequestBody = PatchIncidentRequest
 
 // CreateItemJSONRequestBody defines body for CreateItem for application/json ContentType.
 type CreateItemJSONRequestBody = CreateItemRequest

@@ -13,6 +13,7 @@ import (
 	"live-coding/internal/config"
 	"live-coding/internal/contract"
 	"live-coding/internal/demo"
+	"live-coding/internal/incidents"
 	httpx "live-coding/internal/http"
 	"live-coding/internal/platform"
 	"live-coding/internal/sse"
@@ -29,7 +30,11 @@ func main() {
 		os.Exit(1)
 	}
 	if err := demo.MigrateItems(db); err != nil {
-		log.Error("migrate", "err", err)
+		log.Error("migrate items", "err", err)
+		os.Exit(1)
+	}
+	if err := incidents.Migrate(db); err != nil {
+		log.Error("migrate incidents", "err", err)
 		os.Exit(1)
 	}
 

@@ -12,3 +12,7 @@ OKF-style concept bundle. Each file under `knowledge/` is one concept with YAML 
 - [APIs](apis/)
 - [Modules](modules/)
 - [Runbooks](runbooks/)
+
+## Modules
+
+- [Incident management](modules/incidents.md)

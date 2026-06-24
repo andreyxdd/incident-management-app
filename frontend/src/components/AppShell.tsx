@@ -4,6 +4,7 @@ import {
   DatabaseOutlined,
   FileTextOutlined,
   ThunderboltOutlined,
+  AlertOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
 } from "@ant-design/icons";
@@ -17,6 +18,7 @@ const items = [
   { key: "/items", icon: <DatabaseOutlined />, label: <Link to="/items">Items</Link> },
   { key: "/records", icon: <FileTextOutlined />, label: <Link to="/records">Records</Link> },
   { key: "/live", icon: <ThunderboltOutlined />, label: <Link to="/live">Live</Link> },
+  { key: "/incidents", icon: <AlertOutlined />, label: <Link to="/incidents">Incidents</Link> },
 ];
 
 export function AppShell() {
@@ -29,7 +31,11 @@ export function AppShell() {
     <Layout className="min-h-screen">
       <Sider collapsible collapsed={collapsed} trigger={null} theme="light">
         <div className="p-4 font-semibold text-center">Live Coding</div>
-        <Menu mode="inline" selectedKeys={[location.pathname]} items={items} />
+        <Menu
+          mode="inline"
+          selectedKeys={[location.pathname.startsWith("/incidents") ? "/incidents" : location.pathname]}
+          items={items}
+        />
       </Sider>
       <Layout>
         <Header
