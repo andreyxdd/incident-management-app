@@ -419,7 +419,7 @@ components:
           format: date-time
     CreateIncidentRequest:
       type: object
-      required: [title, description, severity, status]
+      required: [title, description, severity]
       properties:
         title:
           type: string
@@ -429,8 +429,6 @@ components:
           type: string
         severity:
           $ref: "#/components/schemas/Severity"
-        status:
-          $ref: "#/components/schemas/IncidentStatus"
         responsible_user_id:
           type: string
           format: uuid

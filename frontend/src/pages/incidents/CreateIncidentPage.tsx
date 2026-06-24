@@ -4,10 +4,8 @@ import type { components } from "../../api/schema";
 import { useCreateIncident, useUsers } from "../../api/hooks";
 
 type Severity = components["schemas"]["Severity"];
-type IncidentStatus = components["schemas"]["IncidentStatus"];
 
 const severities: Severity[] = ["critical", "high", "medium", "low"];
-const statuses: IncidentStatus[] = ["open", "in-progress", "resolved", "cancelled"];
 
 export function CreateIncidentPage() {
   const navigate = useNavigate();
@@ -21,7 +19,7 @@ export function CreateIncidentPage() {
       <Form
         form={form}
         layout="vertical"
-        initialValues={{ severity: "medium", status: "open" }}
+        initialValues={{ severity: "medium" }}
         onFinish={(values) =>
           create.mutate(values, {
             onSuccess: (inc) => navigate(`/incidents/${inc.id}`),
@@ -36,9 +34,6 @@ export function CreateIncidentPage() {
         </Form.Item>
         <Form.Item name="severity" label="Severity" rules={[{ required: true }]}>
           <Select options={severities.map((s) => ({ value: s, label: s }))} />
-        </Form.Item>
-        <Form.Item name="status" label="Status" rules={[{ required: true }]}>
-          <Select options={statuses.map((s) => ({ value: s, label: s }))} />
         </Form.Item>
         <Form.Item name="responsible_user_id" label="Assignee">
           <Select

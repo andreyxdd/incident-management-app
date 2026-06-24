@@ -60,7 +60,7 @@ func TestCreateAndGetIncident(t *testing.T) {
 	rec := httptest.NewRecorder()
 	h.Create(rec, jsonReq(http.MethodPost, "/api/v1/incidents", contract.CreateIncidentRequest{
 		Title: "DB outage", Description: "Primary replica down",
-		Severity: contract.Critical, Status: contract.IncidentStatusOpen,
+		Severity: contract.Critical,
 	}))
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("create status %d body=%s", rec.Code, rec.Body.String())
@@ -87,7 +87,7 @@ func TestCreateIncidentInvalidUser(t *testing.T) {
 	bad := "99999999-9999-9999-9999-999999999999"
 	rec := httptest.NewRecorder()
 	h.Create(rec, jsonReq(http.MethodPost, "/api/v1/incidents", map[string]any{
-		"title": "x", "description": "y", "severity": "high", "status": "open",
+		"title": "x", "description": "y", "severity": "high",
 		"responsible_user_id": bad,
 	}))
 	if rec.Code != http.StatusBadRequest {
@@ -100,7 +100,7 @@ func TestListIncidentsPagination(t *testing.T) {
 	for range 3 {
 		rec := httptest.NewRecorder()
 		h.Create(rec, jsonReq(http.MethodPost, "/api/v1/incidents", contract.CreateIncidentRequest{
-			Title: "t", Description: "d", Severity: contract.Low, Status: contract.IncidentStatusOpen,
+			Title: "t", Description: "d", Severity: contract.Low,
 		}))
 		if rec.Code != http.StatusCreated {
 			t.Fatal(rec.Body.String())
@@ -121,7 +121,7 @@ func TestPatchIncident(t *testing.T) {
 	h := &incidents.IncidentsHandler{DB: testDB(t)}
 	rec := httptest.NewRecorder()
 	h.Create(rec, jsonReq(http.MethodPost, "/api/v1/incidents", contract.CreateIncidentRequest{
-		Title: "t", Description: "d", Severity: contract.Medium, Status: contract.IncidentStatusOpen,
+		Title: "t", Description: "d", Severity: contract.Medium,
 	}))
 	var created contract.Incident
 	if err := json.NewDecoder(rec.Body).Decode(&created); err != nil {
@@ -153,6 +153,40 @@ func TestPatchIncident(t *testing.T) {
 	}
 	if patched.ResponsibleUserId == nil || patched.ResponsibleUserId.String() != userID {
 		t.Fatal("assignee not set")
+	}
+}
+
+func TestCreateIncidentAlwaysOpen(t *testing.T) {
+	h := &incidents.IncidentsHandler{DB: testDB(t)}
+
+	rec := httptest.NewRecorder()
+	h.Create(rec, jsonReq(http.MethodPost, "/api/v1/incidents", map[string]any{
+		"title": "t", "description": "d", "severity": "high",
+	}))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("create status %d body=%s", rec.Code, rec.Body.String())
+	}
+	var created contract.Incident
+	if err := json.NewDecoder(rec.Body).Decode(&created); err != nil {
+		t.Fatal(err)
+	}
+	if created.Status != contract.IncidentStatusOpen {
+		t.Fatalf("want open got %s", created.Status)
+	}
+
+	rec2 := httptest.NewRecorder()
+	h.Create(rec2, jsonReq(http.MethodPost, "/api/v1/incidents", map[string]any{
+		"title": "t2", "description": "d2", "severity": "low", "status": "resolved",
+	}))
+	if rec2.Code != http.StatusCreated {
+		t.Fatalf("create with status field status %d body=%s", rec2.Code, rec2.Body.String())
+	}
+	var ignored contract.Incident
+	if err := json.NewDecoder(rec2.Body).Decode(&ignored); err != nil {
+		t.Fatal(err)
+	}
+	if ignored.Status != contract.IncidentStatusOpen {
+		t.Fatalf("client status ignored: want open got %s", ignored.Status)
 	}
 }
 

@@ -47,7 +47,6 @@ type CreateIncidentRequest struct {
 	Description       string              `json:"description"`
 	ResponsibleUserId *openapi_types.UUID `json:"responsible_user_id"`
 	Severity          Severity            `json:"severity"`
-	Status            IncidentStatus      `json:"status"`
 	Title             string              `json:"title"`
 }
 

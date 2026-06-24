@@ -90,7 +90,7 @@ func (h *IncidentsHandler) Create(w http.ResponseWriter, r *http.Request) {
 		Title:       req.Title,
 		Description: req.Description,
 		Severity:    string(req.Severity),
-		Status:      string(req.Status),
+		Status:      "open",
 	}
 	if req.ResponsibleUserId != nil {
 		s := req.ResponsibleUserId.String()

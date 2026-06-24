@@ -25,7 +25,7 @@ Prefix `/api/v1/`. See [`contracts/openapi.yaml`](../../contracts/openapi.yaml) 
 
 ## Status rules
 
-- Create accepts: `open`, `in-progress`, `resolved`, `cancelled`
+- Create always sets status to `open` (not in request body)
 - Patch accepts: `in-progress`, `resolved`, `cancelled` only
 
 ## Backend

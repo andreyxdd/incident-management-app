@@ -221,7 +221,6 @@ export interface components {
             title: string;
             description: string;
             severity: components["schemas"]["Severity"];
-            status: components["schemas"]["IncidentStatus"];
             /** Format: uuid */
             responsible_user_id?: string | null;
         };
