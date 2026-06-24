@@ -14,3 +14,10 @@ func JSON(w http.ResponseWriter, status int, v any) {
 func Error(w http.ResponseWriter, status int, msg string) {
 	JSON(w, status, map[string]string{"error": msg})
 }
+
+func ValidationError(w http.ResponseWriter, fields map[string]string) {
+	JSON(w, http.StatusBadRequest, map[string]any{
+		"error":  "validation failed",
+		"fields": fields,
+	})
+}

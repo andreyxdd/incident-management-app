@@ -190,6 +190,13 @@ export interface components {
         ErrorResponse: {
             error: string;
         };
+        ValidationErrorResponse: {
+            /** @enum {string} */
+            error: "validation failed";
+            fields: {
+                [key: string]: string;
+            };
+        };
         User: {
             /** Format: uuid */
             id: string;
@@ -501,7 +508,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
                 };
             };
         };

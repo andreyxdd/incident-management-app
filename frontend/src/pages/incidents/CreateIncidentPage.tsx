@@ -1,6 +1,7 @@
 import { Button, Form, Input, Select } from "antd";
 import { useNavigate } from "react-router-dom";
 import type { components } from "../../api/schema";
+import { ApiValidationError } from "../../api/client";
 import { useCreateIncident, useUsers } from "../../api/hooks";
 
 type Severity = components["schemas"]["Severity"];
@@ -23,6 +24,16 @@ export function CreateIncidentPage() {
         onFinish={(values) =>
           create.mutate(values, {
             onSuccess: (inc) => navigate(`/incidents/${inc.id}`),
+            onError: (err) => {
+              if (err instanceof ApiValidationError) {
+                form.setFields(
+                  Object.entries(err.fields).map(([name, message]) => ({
+                    name,
+                    errors: [message],
+                  })),
+                );
+              }
+            },
           })
         }
       >

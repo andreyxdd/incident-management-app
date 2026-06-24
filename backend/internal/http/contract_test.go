@@ -71,6 +71,45 @@ func TestContractInvalidItemBody(t *testing.T) {
 	}
 }
 
+func TestContractInvalidIncident(t *testing.T) {
+	doc, err := httpx.LoadOpenAPIDoc(contract.OpenAPIYAML)
+	if err != nil {
+		t.Fatal(err)
+	}
+	validate, err := httpx.ValidationMiddleware(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := chi.NewRouter()
+	r.Use(validate)
+	r.Post("/api/v1/incidents", func(w http.ResponseWriter, _ *http.Request) {
+		t.Fatal("handler should not run")
+	})
+
+	body := bytes.NewBufferString(`{}`)
+	req := apiRequest(http.MethodPost, "/api/v1/incidents", body)
+	req.Header.Set("Content-Type", "application/json")
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("want 400 got %d body=%s", rec.Code, rec.Body.String())
+	}
+	var resp struct {
+		Error  string            `json:"error"`
+		Fields map[string]string `json:"fields"`
+	}
+	if err := json.NewDecoder(rec.Body).Decode(&resp); err != nil {
+		t.Fatalf("decode: %v body=%s", err, rec.Body.String())
+	}
+	if resp.Error != "validation failed" {
+		t.Fatalf("error=%q", resp.Error)
+	}
+	if len(resp.Fields) == 0 {
+		t.Fatal("expected fields")
+	}
+}
+
 func TestGeneralityPlatformRoutes(t *testing.T) {
 	r := chi.NewRouter()
 	r.Get("/health", httpx.Health)

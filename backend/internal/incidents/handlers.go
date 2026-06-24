@@ -78,11 +78,16 @@ func (h *IncidentsHandler) Create(w http.ResponseWriter, r *http.Request) {
 		response.Error(w, http.StatusBadRequest, err.Error())
 		return
 	}
+
+	fields := ValidateCreate(req)
 	if req.ResponsibleUserId != nil {
 		if err := h.validateUserID(req.ResponsibleUserId.String()); err != nil {
-			response.Error(w, http.StatusBadRequest, "invalid responsible_user_id")
-			return
+			fields["responsible_user_id"] = "unknown user"
 		}
+	}
+	if len(fields) > 0 {
+		response.ValidationError(w, fields)
+		return
 	}
 
 	row := IncidentModel{

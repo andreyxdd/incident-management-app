@@ -25,7 +25,13 @@ Incident endpoints live under tag **Incidents** (not `x-demo`).
 
 ## Validation
 
-kin-openapi middleware on REST routes returns 400 with field detail on schema mismatch. WS/SSE excluded.
+kin-openapi middleware on REST routes returns **400** with structured field errors for schema mismatch:
+
+```json
+{ "error": "validation failed", "fields": { "title": "required" } }
+```
+
+See [`incident-create-validation.md`](incident-create-validation.md) for POST `/incidents` rules. Generic failures (malformed JSON, 404, 500) use flat `{ "error": "..." }`. WS/SSE excluded.
 
 ## Auth
 

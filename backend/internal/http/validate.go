@@ -3,7 +3,9 @@ package http
 import (
 	"bytes"
 	"context"
+	"errors"
 	"net/http"
+	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/getkin/kin-openapi/openapi3filter"
@@ -32,12 +34,89 @@ func ValidationMiddleware(doc *openapi3.T) (func(http.Handler) http.Handler, err
 				Options:    &openapi3filter.Options{AuthenticationFunc: openapi3filter.NoopAuthenticationFunc},
 			}
 			if err := openapi3filter.ValidateRequest(context.Background(), reqInput); err != nil {
+				if fields := ParseOpenAPIRequestError(err); len(fields) > 0 {
+					response.ValidationError(w, fields)
+					return
+				}
 				response.Error(w, http.StatusBadRequest, err.Error())
 				return
 			}
 			next.ServeHTTP(w, r)
 		})
 	}, nil
+}
+
+// ParseOpenAPIRequestError maps kin-openapi validation errors to field messages.
+func ParseOpenAPIRequestError(err error) map[string]string {
+	fields := map[string]string{}
+	collectSchemaErrors(err, fields)
+	return fields
+}
+
+func collectSchemaErrors(err error, fields map[string]string) {
+	var reqErr *openapi3filter.RequestError
+	if errors.As(err, &reqErr) && reqErr.Err != nil {
+		collectSchemaErrors(reqErr.Err, fields)
+		return
+	}
+	var schemaErr *openapi3.SchemaError
+	if errors.As(err, &schemaErr) {
+		key := jsonPointerField(schemaErr.JSONPointer())
+		if key == "" {
+			return
+		}
+		fields[key] = schemaMessage(schemaErr, key)
+		return
+	}
+	var multi openapi3.MultiError
+	if errors.As(err, &multi) {
+		for _, e := range multi {
+			collectSchemaErrors(e, fields)
+		}
+	}
+}
+
+func jsonPointerField(ptr []string) string {
+	if len(ptr) == 0 {
+		return ""
+	}
+	return ptr[len(ptr)-1]
+}
+
+func schemaMessage(err *openapi3.SchemaError, field string) string {
+	reason := err.Reason
+	if reason == "" && err.Origin != nil {
+		reason = err.Origin.Error()
+	}
+	switch {
+	case containsAny(reason, "minimum", "minLength", "required property", "is missing"):
+		return "required"
+	case field == "severity" && containsAny(reason, "enum", "one of"):
+		return "must be one of: critical, high, medium, low"
+	case field == "title" && containsAny(reason, "maxLength"):
+		return "must be at most 255 characters"
+	case containsAny(reason, "format", "uuid"):
+		return "must be a valid UUID"
+	default:
+		if reason != "" {
+			return reason
+		}
+		return "invalid"
+	}
+}
+
+func containsAny(s string, subs ...string) bool {
+	lower := strings.ToLower(s)
+	for _, sub := range subs {
+		if strings.Contains(lower, strings.ToLower(sub)) {
+			return true
+		}
+	}
+	return false
+}
+
+func WriteValidationError(w http.ResponseWriter, fields map[string]string) {
+	response.ValidationError(w, fields)
 }
 
 func LoadOpenAPIDoc(yaml []byte) (*openapi3.T, error) {

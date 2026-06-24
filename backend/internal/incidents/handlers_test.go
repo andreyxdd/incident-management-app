@@ -93,6 +93,16 @@ func TestCreateIncidentInvalidUser(t *testing.T) {
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("want 400 got %d", rec.Code)
 	}
+	var resp struct {
+		Error  string            `json:"error"`
+		Fields map[string]string `json:"fields"`
+	}
+	if err := json.NewDecoder(rec.Body).Decode(&resp); err != nil {
+		t.Fatal(err)
+	}
+	if resp.Fields["responsible_user_id"] != "unknown user" {
+		t.Fatalf("fields=%v", resp.Fields)
+	}
 }
 
 func TestListIncidentsPagination(t *testing.T) {

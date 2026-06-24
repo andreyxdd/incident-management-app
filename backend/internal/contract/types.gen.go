@@ -42,6 +42,11 @@ const (
 	Medium   Severity = "medium"
 )
 
+// Defines values for ValidationErrorResponseError.
+const (
+	ValidationFailed ValidationErrorResponseError = "validation failed"
+)
+
 // CreateIncidentRequest defines model for CreateIncidentRequest.
 type CreateIncidentRequest struct {
 	Description       string              `json:"description"`
@@ -143,6 +148,15 @@ type User struct {
 	Id    openapi_types.UUID  `json:"id"`
 	Name  string              `json:"name"`
 }
+
+// ValidationErrorResponse defines model for ValidationErrorResponse.
+type ValidationErrorResponse struct {
+	Error  ValidationErrorResponseError `json:"error"`
+	Fields map[string]string            `json:"fields"`
+}
+
+// ValidationErrorResponseError defines model for ValidationErrorResponse.Error.
+type ValidationErrorResponseError string
 
 // ListIncidentsParams defines parameters for ListIncidents.
 type ListIncidentsParams struct {
