@@ -33,4 +33,4 @@ down: ## docker compose down
 	docker compose --profile full down
 
 dev-db: ## infra only for host-native dev
-	docker compose up -d postgres redis mongo
+	docker compose --profile full up -d postgres redis mongo

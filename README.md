@@ -18,6 +18,24 @@ make up          # full profile: postgres, mongo, redis, api, worker, frontend
 
 Host-native dev: `make dev-db` then run `go run ./cmd/api` and `pnpm dev` in `frontend/`.
 
+### Host DB ports
+
+Compose publishes infra on offset host ports so they don't clash with other local stacks (defaults in `.env.example`):
+
+| Service | Host port | Container port |
+|---------|-----------|----------------|
+| Postgres | `POSTGRES_PORT` (5433) | 5432 |
+| Redis | `REDIS_PORT` (6380) | 6379 |
+| Mongo | `MONGO_PORT` (27018) | 27017 |
+
+`make up` uses internal Docker networking; host ports matter for `make dev-db` and host-native `go run`.
+
+### Troubleshooting
+
+**`Bind for :::5432 failed: port is already allocated`** — another stack owns that port. Copy `.env.example` to `.env` and keep the offset defaults, or set `POSTGRES_PORT` / `REDIS_PORT` / `MONGO_PORT` to free ports.
+
+**API/worker exit immediately on startup** — usually DNS not ready before deps are healthy. Services retry connects for ~30s and have `restart: unless-stopped`; `docker compose logs api` if still failing.
+
 ## Generality split
 
 | Layer | Path | Rule |
