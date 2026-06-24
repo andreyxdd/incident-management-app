@@ -45,32 +45,6 @@ func TestContractHealth(t *testing.T) {
 	}
 }
 
-func TestContractInvalidItemBody(t *testing.T) {
-	doc, err := httpx.LoadOpenAPIDoc(contract.OpenAPIYAML)
-	if err != nil {
-		t.Fatal(err)
-	}
-	validate, err := httpx.ValidationMiddleware(doc)
-	if err != nil {
-		t.Fatal(err)
-	}
-	r := chi.NewRouter()
-	r.Use(validate)
-	r.Post("/api/v1/items", func(w http.ResponseWriter, _ *http.Request) {
-		httpx.WriteJSON(w, http.StatusCreated, contract.Item{Id: 1, Name: "x"})
-	})
-
-	body := bytes.NewBufferString(`{}`)
-	req := apiRequest(http.MethodPost, "/api/v1/items", body)
-	req.Header.Set("Content-Type", "application/json")
-	rec := httptest.NewRecorder()
-	r.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusBadRequest {
-		t.Fatalf("want 400 got %d body=%s", rec.Code, rec.Body.String())
-	}
-}
-
 func TestContractInvalidIncident(t *testing.T) {
 	doc, err := httpx.LoadOpenAPIDoc(contract.OpenAPIYAML)
 	if err != nil {
@@ -134,13 +108,5 @@ func TestContractHealthJSONShape(t *testing.T) {
 	b, _ := json.Marshal(hr)
 	if err := httpx.ValidateJSONResponse(doc, http.MethodGet, "http://localhost:8080/health", 200, b); err != nil {
 		t.Fatal(err)
-	}
-}
-
-func TestGenerality(t *testing.T) {
-	r := chi.NewRouter()
-	r.Get("/health", httpx.Health)
-	if httpx.DemoRoutesRegistered(r) {
-		t.Fatal("platform-only router should not register demo routes")
 	}
 }

@@ -4,16 +4,16 @@ Who this project is for, what it optimizes for, and what is out of scope.
 
 ## Audience
 
-Fintech engineers in **live-coding interviews** and technical screeners evaluating system design, API hygiene, and security-minded backend work. The template demonstrates auditable REST APIs, contract-first development, and optional polyglot persistence without prescribing a specific financial product.
+Engineers and evaluators working with an **Incident Management API** — tracking operational incidents with severity, lifecycle status, and assignees. The stack demonstrates contract-first REST design, OpenAPI validation, and a focused React UI.
 
 ## Constraints
 
 - **Security-first defaults:** structured logging, request validation, explicit health checks, auth middleware stub ready to wire.
-- **Auditable APIs:** OpenAPI as source of truth; kin-openapi validation on REST; versioned contract workflow documented in `knowledge/apis/`.
-- **Interview pace:** docker-compose one-command start; Swagger UI for Try-it-out; demo layer clearly separable from platform.
+- **Auditable APIs:** OpenAPI as source of truth; kin-openapi validation on REST; workflow documented in `knowledge/apis/`.
+- **Fast local start:** docker-compose one-command start; Swagger UI for Try-it-out.
 
 ## Non-goals
 
-- Production custody, wallet management, or regulatory compliance certification.
+- Production incident response workflows (on-call paging, runbooks, SLAs).
 - Real RBAC/JWT implementation (stub only).
 - Kubernetes, CI pipelines, or multi-tenant deployment patterns.

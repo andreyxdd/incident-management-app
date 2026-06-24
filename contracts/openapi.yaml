@@ -1,10 +1,8 @@
 openapi: 3.0.3
 info:
-  title: Live Coding API
+  title: Incident Management API
   version: 0.1.0
-  description: |
-    General fullstack template. Demo paths tagged x-demo.
-    WebSocket at GET /ws and SSE at GET /sse/stream are documented here but not validated by OpenAPI middleware.
+  description: REST API for operational incident tracking.
 servers:
   - url: http://localhost:8080
 paths:
@@ -20,131 +18,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthResponse"
-  /api/v1/items:
-    get:
-      operationId: listItems
-      summary: List items
-      tags: [Demo]
-      x-demo: true
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Item"
-    post:
-      operationId: createItem
-      summary: Create item
-      tags: [Demo]
-      x-demo: true
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateItemRequest"
-      responses:
-        "201":
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Item"
-        "400":
-          description: Validation error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-  /api/v1/items/{id}:
-    get:
-      operationId: getItem
-      summary: Get item by ID
-      tags: [Demo]
-      x-demo: true
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Item"
-        "404":
-          description: Not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-    delete:
-      operationId: deleteItem
-      summary: Delete item
-      tags: [Demo]
-      x-demo: true
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        "204":
-          description: Deleted
-        "404":
-          description: Not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-  /api/v1/records:
-    get:
-      operationId: listRecords
-      summary: List records
-      tags: [Demo]
-      x-demo: true
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Record"
-    post:
-      operationId: createRecord
-      summary: Create record
-      tags: [Demo]
-      x-demo: true
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateRecordRequest"
-      responses:
-        "201":
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Record"
-        "400":
-          description: Validation error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
   /api/v1/users:
     get:
       operationId: listUsers
@@ -269,31 +142,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-  /api/v1/jobs/enqueue:
-    post:
-      operationId: enqueueJob
-      summary: Enqueue async job
-      tags: [Demo]
-      x-demo: true
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/JobRequest"
-      responses:
-        "202":
-          description: Accepted
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JobResponse"
-        "400":
-          description: Validation error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthResponse:
@@ -303,66 +151,6 @@ components:
         status:
           type: string
           enum: [ok]
-    Item:
-      type: object
-      required: [id, name, created_at]
-      properties:
-        id:
-          type: integer
-          format: int64
-        name:
-          type: string
-          minLength: 1
-          maxLength: 255
-        created_at:
-          type: string
-          format: date-time
-    CreateItemRequest:
-      type: object
-      required: [name]
-      properties:
-        name:
-          type: string
-          minLength: 1
-          maxLength: 255
-    Record:
-      type: object
-      required: [id, payload, created_at]
-      properties:
-        id:
-          type: string
-        payload:
-          type: object
-          additionalProperties: true
-        created_at:
-          type: string
-          format: date-time
-    CreateRecordRequest:
-      type: object
-      required: [payload]
-      properties:
-        payload:
-          type: object
-          additionalProperties: true
-    JobRequest:
-      type: object
-      required: [type]
-      properties:
-        type:
-          type: string
-          minLength: 1
-        payload:
-          type: object
-          additionalProperties: true
-    JobResponse:
-      type: object
-      required: [id, status]
-      properties:
-        id:
-          type: string
-        status:
-          type: string
-          enum: [queued]
     ErrorResponse:
       type: object
       required: [error]

@@ -1,12 +1,12 @@
-# Live Coding Fullstack Template
+# Incident Management API
 
-Go + React monorepo for fintech live-coding interviews. **Platform** code is domain-neutral; **demo** layer shows Postgres, Mongo, Redis, WS, SSE, and async jobs.
+Go + React app for tracking operational incidents. Contract-first REST API with OpenAPI validation and a React UI.
 
 ## Quick start
 
 ```bash
 cp .env.example .env
-make up          # full profile: postgres, mongo, redis, api, worker, frontend
+make up          # postgres, api, frontend
 ```
 
 | Service | URL |
@@ -16,45 +16,37 @@ make up          # full profile: postgres, mongo, redis, api, worker, frontend
 | Swagger UI | http://localhost:8080/swagger/ |
 | OpenAPI spec | http://localhost:8080/openapi.yaml |
 
-Host-native dev: `make dev-db` then run `go run ./cmd/api` and `pnpm dev` in `frontend/`.
+Host-native dev: `make dev-db` then run `go run ./cmd/api` from `backend/` and `pnpm dev` in `frontend/`.
 
-### Host DB ports (`make dev-db` only)
+### Host DB port (`make dev-db` only)
 
-`make up` keeps postgres/redis/mongo on the **internal Docker network** (no host port bind — avoids clashes with other stacks).
+`make up` keeps postgres on the **internal Docker network** (no host port bind).
 
-`make dev-db` merges `docker-compose.ports.yml` to publish offset host ports (defaults in `.env.example`):
+`make dev-db` merges `docker-compose.ports.yml` to publish an offset host port (default in `.env.example`):
 
 | Service | Host port | Container port |
 |---------|-----------|----------------|
 | Postgres | `POSTGRES_PORT` (5433) | 5432 |
-| Redis | `REDIS_PORT` (6380) | 6379 |
-| Mongo | `MONGO_PORT` (27018) | 27017 |
 
 ### Troubleshooting
 
 **`port is already allocated` on `make up`** — set `API_PORT` / `FRONTEND_PORT` in `.env` (e.g. `8081` / `5174`). Stop orphaned containers: `docker ps` and `docker stop …`.
 
-**`port is already allocated` on `make dev-db`** — set `POSTGRES_PORT` / `REDIS_PORT` / `MONGO_PORT` in `.env` to free ports.
+**`port is already allocated` on `make dev-db`** — set `POSTGRES_PORT` in `.env` to a free port.
 
-## Generality split
+## API
 
-| Layer | Path | Rule |
-|-------|------|------|
-| Platform | `backend/internal/platform/`, `http/`, `ws/`, `sse/`, `worker/` | No business nouns |
-| Demo | `backend/internal/demo/`, `frontend/src/pages/demo/` | Safe to delete |
-| Contract | `contracts/openapi.yaml` | Source of truth |
+Incident endpoints under `/api/v1/`:
 
-## Compose profiles
+| Method | Path | Notes |
+|--------|------|-------|
+| GET | `/users` | Seeded assignees |
+| GET | `/incidents?offset&limit` | Paginated list |
+| POST | `/incidents` | Create (status always `open`) |
+| GET | `/incidents/{id}` | Detail |
+| PATCH | `/incidents/{id}` | Update status / assignee |
 
-| Profile | Services |
-|---------|----------|
-| `full` (default) | postgres, mongo, redis, api, worker, frontend |
-| `minimal` | postgres, redis, api, frontend (`MONGO_ENABLED=false`) |
-| `api-only` | postgres, api |
-
-```bash
-docker compose --profile minimal up -d
-```
+See `knowledge/modules/incidents.md` and `contracts/openapi.yaml`.
 
 ## Contract workflow
 
@@ -67,10 +59,9 @@ CI hook: `make contracts-check` fails if generated files drift.
 
 ## Extension points
 
-See `knowledge/apis/rest.md` and `knowledge/apis/transports.md`.
+See `knowledge/apis/rest.md`.
 
 ## Upgrade paths
 
-- Pact consumer/provider tests
 - Real JWT/RBAC in `http/auth.go`
-- `backend/internal/domain/` for DDD aggregates
+- Pact consumer/provider tests

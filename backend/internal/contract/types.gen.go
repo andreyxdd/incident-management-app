@@ -22,11 +22,6 @@ const (
 	IncidentStatusResolved   IncidentStatus = "resolved"
 )
 
-// Defines values for JobResponseStatus.
-const (
-	Queued JobResponseStatus = "queued"
-)
-
 // Defines values for PatchIncidentStatus.
 const (
 	PatchIncidentStatusCancelled  PatchIncidentStatus = "cancelled"
@@ -53,16 +48,6 @@ type CreateIncidentRequest struct {
 	ResponsibleUserId *openapi_types.UUID `json:"responsible_user_id"`
 	Severity          Severity            `json:"severity"`
 	Title             string              `json:"title"`
-}
-
-// CreateItemRequest defines model for CreateItemRequest.
-type CreateItemRequest struct {
-	Name string `json:"name"`
-}
-
-// CreateRecordRequest defines model for CreateRecordRequest.
-type CreateRecordRequest struct {
-	Payload map[string]interface{} `json:"payload"`
 }
 
 // ErrorResponse defines model for ErrorResponse.
@@ -101,28 +86,6 @@ type IncidentListResponse struct {
 // IncidentStatus defines model for IncidentStatus.
 type IncidentStatus string
 
-// Item defines model for Item.
-type Item struct {
-	CreatedAt time.Time `json:"created_at"`
-	Id        int64     `json:"id"`
-	Name      string    `json:"name"`
-}
-
-// JobRequest defines model for JobRequest.
-type JobRequest struct {
-	Payload *map[string]interface{} `json:"payload,omitempty"`
-	Type    string                  `json:"type"`
-}
-
-// JobResponse defines model for JobResponse.
-type JobResponse struct {
-	Id     string            `json:"id"`
-	Status JobResponseStatus `json:"status"`
-}
-
-// JobResponseStatus defines model for JobResponse.Status.
-type JobResponseStatus string
-
 // PatchIncidentRequest defines model for PatchIncidentRequest.
 type PatchIncidentRequest struct {
 	ResponsibleUserId *openapi_types.UUID  `json:"responsible_user_id"`
@@ -131,13 +94,6 @@ type PatchIncidentRequest struct {
 
 // PatchIncidentStatus defines model for PatchIncidentStatus.
 type PatchIncidentStatus string
-
-// Record defines model for Record.
-type Record struct {
-	CreatedAt time.Time              `json:"created_at"`
-	Id        string                 `json:"id"`
-	Payload   map[string]interface{} `json:"payload"`
-}
 
 // Severity defines model for Severity.
 type Severity string
@@ -169,12 +125,3 @@ type CreateIncidentJSONRequestBody = CreateIncidentRequest
 
 // PatchIncidentJSONRequestBody defines body for PatchIncident for application/json ContentType.
 type PatchIncidentJSONRequestBody = PatchIncidentRequest
-
-// CreateItemJSONRequestBody defines body for CreateItem for application/json ContentType.
-type CreateItemJSONRequestBody = CreateItemRequest
-
-// EnqueueJobJSONRequestBody defines body for EnqueueJob for application/json ContentType.
-type EnqueueJobJSONRequestBody = JobRequest
-
-// CreateRecordJSONRequestBody defines body for CreateRecord for application/json ContentType.
-type CreateRecordJSONRequestBody = CreateRecordRequest

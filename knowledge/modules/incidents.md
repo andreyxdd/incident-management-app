@@ -33,7 +33,7 @@ Prefix `/api/v1/`. See [`contracts/openapi.yaml`](../../contracts/openapi.yaml) 
 - Package: `backend/internal/incidents/`
 - GORM models: `users`, `incidents` (FK on `responsible_user_id`)
 - `Migrate(db)` — AutoMigrate + seed 5 users if empty
-- `INCIDENTS_ARTIFICIAL_DELAY=1` — demo-only: GET list/detail sleep 5–10s (`maybeArtificialDelay`); unset in tests/local dev
+- `INCIDENTS_ARTIFICIAL_DELAY=1` — optional: GET list/detail sleep 5–10s (`maybeArtificialDelay`); unset in tests/local dev
 
 ## Frontend
 

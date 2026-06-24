@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:16-alpine
-    profiles: [full, minimal, api-only]
+    profiles: [full, api-only]
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -12,59 +12,20 @@ services:
       timeout: 3s
       retries: 5
 
-  mongo:
-    image: mongo:7
-    profiles: [full]
-    healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  redis:
-    image: redis:7-alpine
-    profiles: [full, minimal]
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-
   api:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    profiles: [full, minimal, api-only]
+    profiles: [full, api-only]
     restart: unless-stopped
     ports: ["${API_PORT:-8080}:8080"]
     environment:
       ADDR: ":8080"
       POSTGRES_DSN: postgres://postgres:postgres@postgres:5432/livecoding?sslmode=disable
-      MONGO_URI: mongodb://mongo:27017
-      REDIS_ADDR: redis:6379
-      MONGO_ENABLED: ${MONGO_ENABLED:-true}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
       INCIDENTS_ARTIFICIAL_DELAY: "1"
     depends_on:
       postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-        required: false
-      mongo:
-        condition: service_healthy
-        required: false
-
-  worker:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile.worker
-    profiles: [full]
-    restart: unless-stopped
-    environment:
-      REDIS_ADDR: redis:6379
-    depends_on:
-      redis:
         condition: service_healthy
 
   frontend:
@@ -73,6 +34,6 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_API_URL: http://localhost:${API_PORT:-8080}
-    profiles: [full, minimal]
+    profiles: [full]
     ports: ["${FRONTEND_PORT:-5173}:80"]
     depends_on: [api]

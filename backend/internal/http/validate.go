@@ -10,7 +10,6 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/getkin/kin-openapi/openapi3filter"
 	"github.com/getkin/kin-openapi/routers/legacy"
-	"github.com/go-chi/chi/v5"
 
 	"live-coding/internal/response"
 )
@@ -152,15 +151,3 @@ func ValidateJSONResponse(doc *openapi3.T, method, path string, status int, body
 type nopCloser struct{ *bytes.Buffer }
 
 func (nopCloser) Close() error { return nil }
-
-// DemoRoutesRegistered returns true if demo routes exist (generality test).
-func DemoRoutesRegistered(r chi.Router) bool {
-	found := false
-	_ = chi.Walk(r, func(m, route string, _ http.Handler, _ ...func(http.Handler) http.Handler) error {
-		if m == "GET" && route == "/api/v1/items" {
-			found = true
-		}
-		return nil
-	})
-	return found
-}

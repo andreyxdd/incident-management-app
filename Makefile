@@ -1,4 +1,4 @@
-.PHONY: contracts contracts-check verify-contract verify-generality swagger up down dev-db
+.PHONY: contracts contracts-check verify-contract verify-stack swagger up down dev-db
 
 OPENAPI_SRC := contracts/openapi.yaml
 OPENAPI_DST := backend/internal/contract/openapi.yaml
@@ -19,9 +19,9 @@ contracts-check: contracts ## regen + fail if git dirty
 verify-contract: ## integration test against running API
 	cd backend && go test ./internal/http/... -run TestContract -count=1 -v
 
-verify-generality: ## demo-layer isolation + compose minimal profile smoke
-	@docker compose --profile minimal config -q >/dev/null && echo "minimal profile: OK"
-	cd backend && go test ./internal/http/... -run TestGenerality -count=1 -v
+verify-stack: ## compose config + http tests
+	@docker compose --profile full config -q >/dev/null && echo "full profile: OK"
+	cd backend && go test ./internal/http/... -count=1 -v
 
 swagger: ## print local Swagger UI URL
 	@echo "http://localhost:8080/swagger/"
@@ -32,5 +32,5 @@ up: ## docker compose up (full profile)
 down: ## docker compose down
 	docker compose --profile full down
 
-dev-db: ## infra + host ports for host-native dev
-	docker compose -f docker-compose.yml -f docker-compose.ports.yml --profile full up -d postgres redis mongo
+dev-db: ## postgres + host port for host-native dev
+	docker compose -f docker-compose.yml -f docker-compose.ports.yml --profile full up -d postgres

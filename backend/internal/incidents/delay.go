@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// ponytail: demo-only latency; set INCIDENTS_ARTIFICIAL_DELAY=1 in demo stack
+// ponytail: optional latency; set INCIDENTS_ARTIFICIAL_DELAY=1 for slow-fetch UX
 func maybeArtificialDelay() {
 	if os.Getenv("INCIDENTS_ARTIFICIAL_DELAY") != "1" {
 		return
