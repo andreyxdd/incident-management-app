@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ws-message.json",
+  "title": "WebSocketMessage",
+  "type": "object",
+  "required": ["type", "payload", "timestamp"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["ping", "pong", "broadcast", "job_done"]
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false
+}

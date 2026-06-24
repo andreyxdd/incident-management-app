@@ -1,1 +1,8 @@
 .cursor/plans/
+pipeline/*/output/
+node_modules/
+bin/
+dist/
+.env
+*.log
+.DS_Store

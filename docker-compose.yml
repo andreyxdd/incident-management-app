@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    profiles: [full, minimal, api-only]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: livecoding
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  mongo:
+    image: mongo:7
+    profiles: [full]
+    ports: ["27017:27017"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    profiles: [full, minimal]
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    profiles: [full, minimal, api-only]
+    ports: ["8080:8080"]
+    environment:
+      ADDR: ":8080"
+      POSTGRES_DSN: postgres://postgres:postgres@postgres:5432/livecoding?sslmode=disable
+      MONGO_URI: mongodb://mongo:27017
+      REDIS_ADDR: redis:6379
+      MONGO_ENABLED: ${MONGO_ENABLED:-true}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+        required: false
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.worker
+    profiles: [full]
+    environment:
+      REDIS_ADDR: redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:8080
+    profiles: [full, minimal]
+    ports: ["5173:80"]
+    depends_on: [api]
