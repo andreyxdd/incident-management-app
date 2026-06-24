@@ -36,6 +36,7 @@ type IncidentsHandler struct {
 }
 
 func (h *IncidentsHandler) List(w http.ResponseWriter, r *http.Request) {
+	maybeArtificialDelay()
 	offset := parseIntDefault(r.URL.Query().Get("offset"), 0)
 	limit := parseIntDefault(r.URL.Query().Get("limit"), 20)
 	if limit < 1 {
@@ -109,6 +110,7 @@ func (h *IncidentsHandler) Create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *IncidentsHandler) Get(w http.ResponseWriter, r *http.Request) {
+	maybeArtificialDelay()
 	id := chi.URLParam(r, "id")
 	var row IncidentModel
 	if err := h.DB.First(&row, "id = ?", id).Error; err != nil {

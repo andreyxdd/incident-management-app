@@ -25,7 +25,7 @@ export function IncidentsListPage() {
   const [page, setPage] = useState(1);
   const limit = 10;
   const offset = (page - 1) * limit;
-  const { data, isLoading } = useIncidents(offset, limit);
+  const { data, isLoading, isFetching } = useIncidents(offset, limit);
   const navigate = useNavigate();
 
   const columns: ColumnsType<Incident> = [
@@ -57,7 +57,7 @@ export function IncidentsListPage() {
       </div>
       <Table
         rowKey="id"
-        loading={isLoading}
+        loading={isLoading || isFetching}
         columns={columns}
         dataSource={data?.items ?? []}
         pagination={{
@@ -65,6 +65,7 @@ export function IncidentsListPage() {
           pageSize: limit,
           total: data?.total ?? 0,
           onChange: setPage,
+          disabled: isFetching,
         }}
         onRow={(row) => ({
           onClick: () => navigate(`/incidents/${row.id}`),

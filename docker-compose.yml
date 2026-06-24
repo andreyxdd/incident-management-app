@@ -44,6 +44,7 @@ services:
       REDIS_ADDR: redis:6379
       MONGO_ENABLED: ${MONGO_ENABLED:-true}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+      INCIDENTS_ARTIFICIAL_DELAY: "1"
     depends_on:
       postgres:
         condition: service_healthy

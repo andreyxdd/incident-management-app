@@ -11,7 +11,7 @@ const patchStatuses: PatchStatus[] = ["in-progress", "resolved", "cancelled"];
 export function IncidentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { data: incident, isLoading, error } = useIncident(id);
+  const { data: incident, isLoading, isFetching, error } = useIncident(id);
   const { data: users } = useUsers();
   const patch = usePatchIncident(id ?? "");
   const [form] = Form.useForm();
@@ -24,7 +24,7 @@ export function IncidentDetailPage() {
     }
   }, [incident, form]);
 
-  if (isLoading) return <Spin />;
+  if ((isLoading || isFetching) && !incident) return <Spin />;
   if (error || !incident) {
     return <p>Incident not found.</p>;
   }
